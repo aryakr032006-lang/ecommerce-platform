@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrueChoice India — E-Commerce Storefront</title>
+  <link rel="stylesheet" href="static/styles.css" />
+</head>
+<body>
+  <div class="snow-overlay" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">TC</div>
+        <div>
+          <h1>TrueChoice <span class="in-badge">IN</span></h1>
+          <p class="brand-sub">Smart Online Marketplace &bull; Prices in INR (&#8377;)</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Main sections">
+        <button class="nav-tab active" data-tab="storefront">Storefront</button>
+        <button class="nav-tab minutes-nav-tab" data-tab="minutes">&#9889; Minutes (10 min)</button>
+        <button class="nav-tab" data-tab="wishlist">Wishlist (<span id="wishlist-count">0</span>)</button>
+        <button class="nav-tab" data-tab="orders">Orders</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span id="connection-badge" class="status-pill offline" title="Backend connection status">
+          Checking API...
+        </span>
+
+        <div class="user-switcher">
+          <label for="active-user-select" class="sr-only">Active Customer</label>
+          <select id="active-user-select" title="Active Customer"></select>
+          <button id="open-register-btn" class="btn btn-dark-ghost btn-sm" type="button">+ User</button>
+        </div>
+
+        <button id="open-cart-btn" class="btn btn-primary cart-btn" type="button">
+          <span>Cart</span>
+          <span id="cart-count" class="cart-badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="mode-banner" class="mode-banner hidden">
+      <div>
+        <strong>Offline Preview Mode:</strong> Server is not reachable; browsing local INR catalog preview. Start <code>flask run</code> for live PostgreSQL persistence.
+      </div>
+    </div>
+
+    <!-- STOREFRONT TAB -->
+    <section id="tab-storefront" class="tab-panel active">
+      <section class="hero-strip festive-hero">
+        <div>
+          <span class="eyebrow">&#10052; Christmas &amp; New Year 2027 Grand Sale &bull; Free Delivery Over &#8377;499</span>
+          <h2>Year-End Festive Celebration in &#8377; INR</h2>
+          <p>
+            Save up to 50% with exclusive Christmas &amp; New Year deals across 116+ products!
+            Use holiday codes <code>XMAS25</code> (25% off), <code>NEWYEAR27</code> (20% off), or <code>SANTA15</code> (15% off),
+            plus an automatic 10% discount on orders above &#8377;5,000.
+          </p>
+          <div class="festive-countdown-row">
+            <span id="holiday-countdown" class="holiday-pill">&#127876; Holiday Offers Live Now</span>
+            <button id="festive-only-btn" type="button" class="pill-btn festive-filter-pill">
+              &#127873; Festive Deals Only
+            </button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card">
+            <span class="stat-label">Products</span>
+            <strong id="stat-products">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Festive Deals</span>
+            <strong id="stat-offers">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Wishlist</span>
+            <strong id="stat-wishlist">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Orders</span>
+            <strong id="stat-orders">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="catalog-toolbar">
+        <div id="category-filters" class="category-pills" role="group" aria-label="Filter by category"></div>
+        <div class="toolbar-controls">
+          <div class="search-box">
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search products, category, or SKU..."
+              aria-label="Search products"
+            />
+          </div>
+          <select id="sort-select" aria-label="Sort products">
+            <option value="featured">Sort: Featured</option>
+            <option value="rating-desc">Top Rated</option>
+            <option value="discount-desc">Biggest Discount (% OFF)</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="name-asc">Name: A to Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="catalog-meta-bar">
+        <span id="catalog-count-label">Loading catalog...</span>
+        <div id="pagination-controls" class="pagination-controls"></div>
+      </div>
+
+      <div id="product-grid" class="product-grid"></div>
+
+      <div id="pagination-bottom" class="pagination-bottom"></div>
+    </section>
+
+    <!-- TRUECHOICE MINUTES (10-MIN HYPERLOCAL QUICK COMMERCE) -->
+    <section id="tab-minutes" class="tab-panel">
+      <section class="hero-strip minutes-hero">
+        <div>
+          <span class="eyebrow minutes-eyebrow">&#9889; TrueChoice Minutes &bull; Delivering in 10 Mins</span>
+          <h2>Groceries, Fresh Veggies &amp; Kitchen in 10 Minutes</h2>
+          <p>
+            Hyperlocal essentials inspired by Instamart, Flipkart Minutes &amp; Amazon Minutes.
+            Fresh vegetables, fruits, dairy, pantry staples, and daily kitchen tools from our nearby hub &mdash;
+            <strong>Free delivery on orders &#8805; &#8377;199</strong> (&#8377;25 handling fee below &#8377;199).
+          </p>
+          <div class="festive-countdown-row">
+            <span class="eta-hub-pill">&#9889; Dark Store: Indiranagar Hub &bull; 10 min ETA</span>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card">
+            <span class="stat-label">Daily Items</span>
+            <strong id="stat-minutes-items">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Delivery ETA</span>
+            <strong>10 min</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Minutes Cart</span>
+            <strong id="stat-minutes-cart">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="catalog-toolbar">
+        <div id="minutes-category-filters" class="category-pills" role="group" aria-label="Minutes categories"></div>
+        <div class="toolbar-controls">
+          <div class="search-box">
+            <input
+              id="minutes-search-input"
+              type="search"
+              placeholder="Search veggies, milk, kitchen tools..."
+              aria-label="Search TrueChoice Minutes"
+            />
+          </div>
+          <button id="open-minutes-cart-btn" class="btn btn-minutes" type="button">
+            &#9889; Checkout Minutes (<span id="minutes-cart-badge">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <div id="minutes-grid" class="product-grid minutes-grid"></div>
+    </section>
+
+    <!-- WISHLIST TAB -->
+    <section id="tab-wishlist" class="tab-panel">
+      <div class="section-header light-on-dark">
+        <div>
+          <h2>Saved Wishlist</h2>
+          <p class="muted-on-dark">Items saved for later &mdash; move them to your cart anytime.</p>
+        </div>
+      </div>
+      <div id="wishlist-grid" class="product-grid"></div>
+    </section>
+
+    <!-- ORDERS TAB -->
+    <section id="tab-orders" class="tab-panel">
+      <div class="section-header light-on-dark">
+        <div>
+          <h2>My Orders &amp; Live Tracking</h2>
+          <p class="muted-on-dark">Track delivery progress, payment methods, discounts, or cancel orders.</p>
+        </div>
+        <button id="refresh-orders-btn" class="btn btn-dark-ghost" type="button">Refresh Orders</button>
+      </div>
+      <div id="orders-list" class="orders-list"></div>
+    </section>
+  </main>
+
+  <!-- MULTI-ANGLE PRODUCT QUICK-VIEW & REVIEWS MODAL -->
+  <div id="product-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <span id="pm-category" class="category-tag">Category</span>
+          <h2 id="pm-title">Product Name</h2>
+        </div>
+        <button id="close-product-modal-btn" class="icon-btn" type="button" aria-label="Close product view">&times;</button>
+      </div>
+      <div class="pm-body">
+        <div class="pm-gallery">
+          <div class="pm-stage">
+            <img id="pm-main-img" src="" alt="" />
+            <span id="pm-angle-badge" class="angle-pill">Front / Main</span>
+          </div>
+          <div id="pm-thumbs" class="pm-thumbs"></div>
+        </div>
+        <div class="pm-details">
+          <div class="pm-top-meta">
+            <span class="sku-tag" id="pm-sku">SKU</span>
+            <span id="pm-offer-pill" class="festive-inline-badge hidden"></span>
+            <span id="pm-rating-pill" class="rating-pill">4.5 &#9733; (0)</span>
+          </div>
+          <div class="pm-price-wrap">
+            <span class="pm-price" id="pm-price">&#8377;0</span>
+            <span class="mrp-strike" id="pm-mrp"></span>
+            <span class="off-badge" id="pm-off"></span>
+          </div>
+          <div id="pm-stock" class="stock-badge stock-ok">In stock</div>
+          <div class="delivery-callout" id="pm-delivery-callout">
+            Estimated delivery in <strong>2&ndash;4 days</strong> &bull; Free delivery on orders &#8805; &#8377;499
+          </div>
+          <div class="product-actions">
+            <input id="pm-qty" type="number" class="qty-input" min="1" value="1" aria-label="Quantity" />
+            <button id="pm-add-btn" class="btn btn-primary btn-block" type="button">Add to Cart</button>
+            <button id="pm-wish-btn" class="btn btn-ghost" type="button" title="Save to Wishlist">&#9825;</button>
+          </div>
+
+          <div class="reviews-section">
+            <h3>Customer Reviews</h3>
+            <div id="pm-reviews-list" class="reviews-list"></div>
+            <form id="review-form" class="review-form">
+              <div class="form-grid-2">
+                <select id="rev-rating" aria-label="Rating">
+                  <option value="5">5 &#9733; Excellent</option>
+                  <option value="4">4 &#9733; Good</option>
+                  <option value="3">3 &#9733; Average</option>
+                  <option value="2">2 &#9733; Fair</option>
+                  <option value="1">1 &#9733; Poor</option>
+                </select>
+                <input id="rev-title" type="text" required placeholder="Review headline..." />
+              </div>
+              <input id="rev-comment" type="text" placeholder="Share your experience (optional)..." />
+              <button class="btn btn-ghost btn-sm" type="submit">Submit Review</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CART & CHECKOUT DRAWER -->
+  <div id="cart-backdrop" class="backdrop hidden"></div>
+  <aside id="cart-drawer" class="drawer hidden" aria-label="Shopping Cart">
+    <div class="drawer-header">
+      <h2>Shopping Cart &amp; Checkout</h2>
+      <button id="close-cart-btn" class="icon-btn" type="button" aria-label="Close cart">&times;</button>
+    </div>
+
+    <div class="cart-mode-tabs" role="tablist">
+      <button type="button" class="cart-mode-tab active" data-cart-mode="marketplace">
+        Storefront (<span id="cart-mkt-count">0</span>)
+      </button>
+      <button type="button" class="cart-mode-tab" data-cart-mode="minutes">
+        &#9889; Minutes 10-Min (<span id="cart-min-count">0</span>)
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div id="cart-items-container" class="cart-items"></div>
+
+      <form id="checkout-form" class="checkout-section">
+        <div class="form-group">
+          <div class="label-row">
+            <label for="checkout-address">Delivery Address</label>
+            <button id="toggle-address-form-btn" class="link-btn" type="button">+ Add Address</button>
+          </div>
+          <select id="checkout-address"></select>
+        </div>
+
+        <div id="new-address-box" class="nested-box hidden">
+          <div class="form-grid-2">
+            <input id="addr-label" type="text" placeholder="Label (Home/Work)" value="Home" />
+            <input id="addr-street" type="text" placeholder="Street address" />
+            <input id="addr-city" type="text" placeholder="City" />
+            <input id="addr-state" type="text" placeholder="State" />
+            <input id="addr-postal" type="text" placeholder="PIN code" />
+            <input id="addr-country" type="text" placeholder="Country" value="India" />
+          </div>
+          <button id="save-address-btn" class="btn btn-ghost btn-sm" type="button">Save Address</button>
+        </div>
+
+        <div class="form-group">
+          <label for="coupon-input">Promo Coupon</label>
+          <div class="coupon-row">
+            <input id="coupon-input" type="text" placeholder="Enter code (e.g. SAVE10)" />
+            <button id="apply-coupon-btn" class="btn btn-ghost btn-sm" type="button">Apply</button>
+          </div>
+          <div id="coupon-chips" class="coupon-chips"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="payment-method-select">Payment Method</label>
+          <select id="payment-method-select">
+            <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
+            <option value="Card">Credit / Debit Card</option>
+            <option value="NetBanking">Net Banking</option>
+            <option value="COD">Cash on Delivery (COD)</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="payment-ref-group">
+          <label for="payment-ref-input">Transaction / UPI Reference</label>
+          <input id="payment-ref-input" type="text" placeholder="e.g. UPI-TXN-9001" value="UPI-DEMO-1001" />
+        </div>
+
+        <div class="totals-box">
+          <div class="total-row">
+            <span>Subtotal</span>
+            <span id="summary-subtotal">&#8377;0.00</span>
+          </div>
+          <div class="total-row discount-row">
+            <span>Order Discount (&gt; &#8377;5,000 = 10%)</span>
+            <span id="summary-auto-discount">-&#8377;0.00</span>
+          </div>
+          <div class="total-row discount-row">
+            <span>Coupon Discount <span id="summary-coupon-label"></span></span>
+            <span id="summary-coupon-discount">-&#8377;0.00</span>
+          </div>
+          <div class="total-row">
+            <span id="summary-delivery-label">Delivery Fee (Free &ge; &#8377;499)</span>
+            <span id="summary-delivery">&#8377;0.00</span>
+          </div>
+          <div class="total-row grand-total">
+            <span>Final Payable</span>
+            <span id="summary-total">&#8377;0.00</span>
+          </div>
+        </div>
+
+        <button id="checkout-submit-btn" class="btn btn-primary btn-block" type="submit">
+          Place Order
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- REGISTER USER MODAL -->
+  <div id="register-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="register-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="register-modal-title">Create User Account</h2>
+        <button id="close-register-btn" class="icon-btn" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="register-form" class="modal-body">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input id="reg-name" type="text" required placeholder="e.g. Aarav Sharma" />
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email</label>
+          <input id="reg-email" type="email" required placeholder="aarav@example.in" />
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <input id="reg-password" type="password" required minlength="4" placeholder="••••••••" />
+        </div>
+        <div class="form-group">
+          <label for="reg-role">Role</label>
+          <select id="reg-role">
+            <option value="customer" selected>Customer</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Register User</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="static/demo_catalog.js"></script>
+  <script src="static/demo_minutes.js"></script>
+  <script src="static/app.js"></script>
+</body>
+</html>
